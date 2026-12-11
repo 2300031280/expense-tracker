@@ -6,14 +6,12 @@ body {
   background: #f4f6fb;
   color: #1f2937;
 }
-
 .container { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
 .center { text-align: center; margin-top: 80px; }
 .muted { color: #6b7280; }
 
 .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
 .topbar h2 { margin: 0; }
-
 .auth-card {
   max-width: 380px; margin: 80px auto; padding: 32px;
   background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,.08);
@@ -68,7 +66,6 @@ th { color: #6b7280; font-weight: 600; }
 .small { font-size: 12px; }
 .small-btn { padding: 6px 10px; font-size: 13px; margin-top: 0; }
 .tag { background: #eef2ff; color: #4338ca; padding: 3px 8px; border-radius: 999px; font-size: 12px; }
-
 .big { font-size: 28px; font-weight: 700; margin: 8px 0 14px; }
 .bar-row { margin-bottom: 12px; }
 .bar-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
