@@ -71,10 +71,10 @@ const getExpense = asyncHandler(async (req, res) => {
 const updateExpense = asyncHandler(async (req, res) => {
   const { title, amount, category, date, note } = req.body;
 
-  const expense = await Expense.findOneAndUpdate(
+   const expense = await Expense.findOneAndUpdate(
     { _id: req.params.id, user: req.user._id },
     { title, amount, category, date, note },
-    { new: true, runValidators: true } // return updated doc, and re-check the schema rules
+    { returnDocument: 'after', runValidators: true } // return the updated doc, and re-check the schema rules
   );
   if (!expense) return res.status(404).json({ message: 'Expense not found' });
   res.json({ expense });
