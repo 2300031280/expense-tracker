@@ -119,11 +119,11 @@ cd server
 npm test
 ```
 
-The 21 automated tests run against a separate test database and cover authentication, expense CRUD, validation, filters, the monthly summary and data isolation between users.
+The 34 automated tests run against a separate test database and cover authentication, expense CRUD, validation, filters, the monthly summary and data isolation between users.
 
 ## Testing and debugging
 
-- **Automated:** 21 Jest and Supertest tests, all passing.
+- **Automated:** 34 Jest and Supertest tests, all passing.
 - **Manual:** I tested register, login, refresh while logged in, logout, add, edit, delete, filters, validation errors and server-down behaviour in the browser.
 - **Bugs found and fixed:**
   - A missing comma in `package.json` stopped the server from starting (`EJSONPARSE`); fixed by correcting the JSON.
@@ -134,8 +134,10 @@ The 21 automated tests run against a separate test database and cover authentica
 ## Known limitations
 
 - The login token is stored in `localStorage`, which is simple but exposed if the site has an XSS flaw. An httpOnly cookie would be safer.
+- There is no token refresh: the token expires after 7 days and the user has to log in again.
 - A date sent with a time and timezone offset is grouped by its UTC date, so it can land in a neighbouring month near month boundaries.
 - The expense list is not paginated, so it would slow down with thousands of records.
+- The dashboard does not cancel in-flight requests, so quickly changing the filters could briefly show out-of-order results.
 - No password reset or email verification.
 - The currency is fixed to INR (₹).
 
@@ -145,18 +147,20 @@ I used the Code0 VS Code extension during development. For each task I record wh
 
 ### 1. Reviewing the expense controller
 - **What I asked:** "review expenseController.js for bugs or missing edge cases"
-- **How Code0 helped:** it read the controller and model and listed possible issues (month parsing, missing validation, Mongoose errors, timezone, id validation) and proposed a fix plan.
-- **What I verified myself:** I tested each claim against the running API and read my route and error-handler files. Most issues were already handled by express-validator in the routes and by the global error handler, so I rejected its plan instead of adding duplicate code.
-- **Outcome:** no change to the controller from that plan. The timezone point was partly valid, so I documented it under known limitations.
+- **How Code0 helped:** it searched my project, read the controller, the Expense model and the categories file, and listed six possible problems. They were about month parsing, missing validation, Mongoose errors, timezones, the total calculation and id checking. It also wrote a plan to fix them.
+- **What I verified myself:** I did not trust the list. I read my routes file and my error handler, and found that most of these problems were already handled there: express-validator checks the month format, the required fields and the ids, and the error handler turns Mongoose errors into 400 responses. My Jest tests also showed this, because an amount of 0, an invalid id and a month like 2026-13 all return 400.
+- **Outcome:** I did not approve its plan, because it would have added duplicate code. The timezone point was partly right, so I wrote it under Known limitations.
 
-### 2. (task 2: write it after you do it)
-- **What I asked:**
-- **How Code0 helped:**
-- **What I verified myself:**
-- **Outcome:**
+### 2. Reviewing the React auth context and the dashboard
+- **What I asked:** "review AuthContext.jsx or Dashboard.jsx"
+- **How Code0 helped:** it read both files and gave a list of about nine possible issues, such as error handling, race conditions, token storage, token refresh and the empty state.
+- **What I verified myself:** I checked each point against my code. Some were wrong. Login errors are already caught in AuthPage, the loading state is reset with `.finally`, and the list already shows a "No expenses found" message. Three points were correct: the token is stored in localStorage, there is no token refresh, and requests are not cancelled when the filters change quickly.
+- **Outcome:** I did not change the code. I added these limits to the Known limitations section so they are documented.
 
-### 3. (task 3: write it after you do it)
-- **What I asked:**
-- **How Code0 helped:**
-- **What I verified myself:**
-- **Outcome:**
+### 3. Suggesting extra test cases for the expense routes
+- **What I asked:** "suggest extra test cases for expenseRoutes.js"
+- **How Code0 helped:** it read the routes file and suggested cases for bad month and category filters, ids that do not exist, invalid dates, and update and delete errors. It only answered the test part of my prompt and did not explain AuthContext. One of its findings also contradicted itself, because it said "2026-13" passes validation while my regex already rejects it.
+- **What I verified myself:** I turned the useful suggestions into 13 new Jest tests and ran them against my API.
+- **Outcome:** the test suite grew from 21 to 34 tests and all of them pass.
+
+I also used a general AI chat assistant (Claude) to plan the project, generate and explain code, and debug setup errors. I ran, tested and reviewed the code myself, and I checked Code0's suggestions against my own code.
