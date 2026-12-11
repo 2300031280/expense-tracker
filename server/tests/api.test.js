@@ -217,3 +217,54 @@ describe('Expenses', () => {
     expect(del.status).toBe(404);
   });
 });
+
+// ---------- extra validation cases (suggested by Code0, checked by me) ----------
+describe('Extra validation cases', () => {
+  it.each(['2026', '2026-', '2026-1', '2026-13', '2026-01-01', 'abc'])(
+    'rejects month filter "%s" on /summary',
+    async (month) => {
+      const token = await getToken();
+      const res = await withAuth(request(app).get(`/api/expenses/summary?month=${month}`), token);
+      expect(res.status).toBe(400);
+    }
+  );
+
+  it.each(['Foodz', 'food'])('rejects category filter "%s"', async (category) => {
+    const token = await getToken();
+    const res = await withAuth(request(app).get(`/api/expenses?category=${category}`), token);
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 404 for a well-formed id that does not exist', async () => {
+    const token = await getToken();
+    const res = await withAuth(request(app).get('/api/expenses/507f1f77bcf86cd799439011'), token);
+    expect(res.status).toBe(404);
+  });
+
+  it('rejects an invalid date in the body', async () => {
+    const token = await getToken();
+    const res = await withAuth(request(app).post('/api/expenses'), token).send({ ...sample, date: '2026-13-45' });
+    expect(res.status).toBe(400);
+  });
+
+  it('rejects PUT with an invalid id', async () => {
+    const token = await getToken();
+    const res = await withAuth(request(app).put('/api/expenses/123'), token).send(sample);
+    expect(res.status).toBe(400);
+  });
+
+  it('rejects PUT with a negative amount', async () => {
+    const token = await getToken();
+    const created = await withAuth(request(app).post('/api/expenses'), token).send(sample);
+    const id = created.body.expense._id;
+
+    const res = await withAuth(request(app).put(`/api/expenses/${id}`), token).send({ ...sample, amount: -5 });
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 404 when deleting an id that does not exist', async () => {
+    const token = await getToken();
+    const res = await withAuth(request(app).delete('/api/expenses/507f1f77bcf86cd799439011'), token);
+    expect(res.status).toBe(404);
+  });
+});
